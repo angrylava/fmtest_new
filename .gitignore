@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Generated artifacts in buffer
+buffer/*.png
+buffer/*.wav
+buffer/*.txt
+
+# Data files
+data/*.txt
