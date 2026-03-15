@@ -7,7 +7,7 @@ import numpy as np
 
 
 # ====== Built-in parameters ======
-INPUT_FILE = "B_fs48000_n48000_2.txt"
+INPUT_FILE = "D_fs48000_n47787_7.txt"
 
 
 def project_root() -> Path:

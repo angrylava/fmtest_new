@@ -6,11 +6,11 @@ import numpy as np
 
 
 # ====== Built-in parameters ======
-INPUT_FILE = "D_fs48000_n192000_1.txt"
+INPUT_FILE = "B_fs48000_n47787_5.txt"
 # Time-domain display range in seconds: set to None to show full range.
-TIME_RANGE_SEC = (0.0, 4.0)
+TIME_RANGE_SEC = (0.0, 1)
 # FFT display range in Hz: set to None to show full range.
-FFT_RANGE_HZ = (0.0, 200.0)
+FFT_RANGE_HZ = (4500, 5500.0)
 
 
 def project_root() -> Path:

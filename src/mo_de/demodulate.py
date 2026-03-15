@@ -6,7 +6,7 @@ import numpy as np
 
 
 # ====== Built-in parameters ======
-INPUT_MODULATED_FILE = "M_fs48000_n192000_1.txt"
+INPUT_MODULATED_FILE = "M_fs48000_n48000_6.txt"
 DOWNCONVERT_FREQ_HZ = 5000
 LOWPASS_CUTOFF_HZ = 4000
 DEMOD_KF = 1

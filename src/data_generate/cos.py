@@ -5,9 +5,9 @@ import numpy as np
 
 
 # ====== Built-in parameters ======
-FREQUENCY_HZ = 50.0
-SAMPLE_RATE_HZ = 1000
-SAMPLE_COUNT = 4000
+FREQUENCY_HZ = 400
+SAMPLE_RATE_HZ = 48000
+SAMPLE_COUNT = 48000
 
 
 def project_root() -> Path:

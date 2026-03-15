@@ -5,7 +5,7 @@ import numpy as np
 
 
 # ====== Built-in parameters ======
-INPUT_BASEBAND_FILE = "B_fs1000_n4000_1.txt"
+INPUT_BASEBAND_FILE = "B_fs10240_n10240_3.txt"
 TARGET_SAMPLE_RATE_HZ = 48000
 
 

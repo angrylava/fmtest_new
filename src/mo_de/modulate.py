@@ -6,9 +6,9 @@ import numpy as np
 
 
 # ====== Built-in parameters ======
-INPUT_BASEBAND_FILE = "B_fs48000_n192000_1.txt"
+INPUT_BASEBAND_FILE = "B_fs48000_n48000_6.txt"
 CARRIER_FREQ_HZ = 5000.0
-KF = 20.0
+KF = 10
 
 
 def project_root() -> Path:

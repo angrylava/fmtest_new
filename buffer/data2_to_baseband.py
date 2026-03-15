@@ -7,6 +7,8 @@ import numpy as np
 # ====== Built-in parameters ======
 INPUT_RAW_FILE = "data2.txt"
 DEFAULT_SAMPLE_RATE_HZ = 48000
+# 0: data2 values are unsigned; 1: data2 values are signed.
+INPUT_SIGN_MODE = 1
 
 
 def project_root() -> Path:
@@ -29,20 +31,72 @@ def find_next_available_serial(data_folder: Path) -> int:
 	return serial
 
 
-def parse_raw_hex_lines(path: Path) -> np.ndarray:
+def parse_token_to_int(token: str) -> int:
+	t = token.strip()
+	if not t:
+		raise ValueError("Empty token")
+
+	if t.lower().startswith(("+0x", "-0x", "0x")):
+		return int(t, 16)
+
+	if re.search(r"[A-Fa-f]", t):
+		return int(t, 16)
+
+	if t.startswith(("+", "-")):
+		return int(t, 10)
+
+	# Default to hex for tokens like 007f; if that fails, use decimal.
+	try:
+		return int(t, 16)
+	except ValueError:
+		return int(t, 10)
+
+
+def is_skip_token(token: str) -> bool:
+	# Some raw files use xxxx/XXXX as invalid placeholders.
+	return re.fullmatch(r"[xX]+", token.strip()) is not None
+
+
+def parse_signed_token_to_u16(token: str, line_idx: int) -> int:
+	t = token.strip()
+	if t.startswith(("+", "-")):
+		# Explicit signed number (e.g. -1, +123, -0x20).
+		v = int(t, 0)
+		if not (-32768 <= v <= 32767):
+			raise ValueError(f"Signed value out of int16 range at line {line_idx}: {v}")
+		return v & 0xFFFF
+
+	# No sign prefix: treat token as raw 16-bit word.
+	v = parse_token_to_int(t)
+	if not (0 <= v <= 0xFFFF):
+		raise ValueError(f"Signed raw word out of 16-bit range at line {line_idx}: {v}")
+	return v
+
+
+def parse_raw_lines(path: Path, sign_mode: int) -> np.ndarray:
+	if sign_mode not in (0, 1):
+		raise ValueError("INPUT_SIGN_MODE must be 0 (unsigned) or 1 (signed)")
+
 	values = []
-	hex_pattern = re.compile(r"^\s*([0-9A-Fa-f]+)")
 	for idx, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
 		t = line.strip()
 		if not t:
 			continue
-		m = hex_pattern.match(t)
-		if not m:
-			raise ValueError(f"Invalid hex data at line {idx}: {line}")
-		v = int(m.group(1), 16)
-		if not (0 <= v <= 0xFFFF):
-			raise ValueError(f"Value out of uint16 range at line {idx}: {v}")
-		values.append(v)
+
+		# Use the first comma-separated field, compatible with lines like "007f,".
+		token = t.split(",", 1)[0].strip()
+		if not token:
+			continue
+		if is_skip_token(token):
+			continue
+
+		if sign_mode == 0:
+			v = parse_token_to_int(token)
+			if not (0 <= v <= 0xFFFF):
+				raise ValueError(f"Unsigned value out of uint16 range at line {idx}: {v}")
+			values.append(v)
+		else:
+			values.append(parse_signed_token_to_u16(token, idx))
 
 	if not values:
 		raise ValueError("No valid samples found in input file")
@@ -68,12 +122,13 @@ def main() -> None:
 	if not in_path.exists():
 		raise FileNotFoundError(f"Input raw file not found: {in_path}")
 
-	u16_values = parse_raw_hex_lines(in_path)
+	u16_values = parse_raw_lines(in_path, INPUT_SIGN_MODE)
 	serial = find_next_available_serial(data_dir)
 	out_name = f"B_fs{DEFAULT_SAMPLE_RATE_HZ}_n{u16_values.size}_{serial}.txt"
 	out_path = data_dir / out_name
 
-	desc = f"baseband , unknown, source={INPUT_RAW_FILE}"
+	mode_desc = "unsigned" if INPUT_SIGN_MODE == 0 else "signed"
+	desc = f"baseband , unknown, source={INPUT_RAW_FILE}, input_mode={mode_desc}"
 	write_data_file(out_path, DEFAULT_SAMPLE_RATE_HZ, u16_values, desc)
 
 	print(f"Input : {in_path}")
